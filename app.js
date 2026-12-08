@@ -24,6 +24,11 @@ function logQ(text,ok){var k=String(text).slice(0,70),r=S.q[k]||[0,0];r[1]++;if(
 /* ---------- speech ---------- */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function say(t,rate){if(!window.speechSynthesis){toast('جهازك لا يدعم النطق الصوتي.');return}var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate||.9;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function stopAudio(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}audioUi()}
+function audioUi(){var f=document.getElementById('afl');if(!window.speechSynthesis)return;var on=speechSynthesis.speaking||speechSynthesis.pending||speechSynthesis.paused;if(!f&&on){f=document.createElement('div');f.id='afl';f.innerHTML='<button data-act="apause" id="apb">⏸ إيقاف مؤقت</button><button data-act="astop">⏹ إيقاف</button>';document.body.appendChild(f)}if(f){if(!on)f.remove();else{var b=document.getElementById('apb');if(b)b.textContent=speechSynthesis.paused?'▶ متابعة':'⏸ إيقاف مؤقت'}}}
+setInterval(audioUi,300);
+document.addEventListener('visibilitychange',function(){if(document.hidden)stopAudio()});
+function audioBar(play){return '<div class="row" style="flex-wrap:wrap"><button class="btn" data-act="'+play+'">▶ تشغيل</button><button class="btn alt" data-act="apause">⏸ إيقاف مؤقت</button><button class="btn alt" data-act="astop">⏹ إيقاف</button></div>'}
 function toast(m){var d=document.createElement('div');d.className='note';d.style.cssText='position:fixed;bottom:90px;left:12px;right:12px;z-index:20';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 function norm(s){return s.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean)}
 function align(t,r){var n=t.length,m=r.length,d=[],i,j;for(i=0;i<=n;i++){d[i]=[];for(j=0;j<=m;j++)d[i][j]=0}for(i=1;i<=n;i++)for(j=1;j<=m;j++)d[i][j]=t[i-1]==r[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);var ok=new Array(n).fill(false);i=n;j=m;while(i>0&&j>0){if(t[i-1]==r[j-1]){ok[i-1]=true;i--;j--}else if(d[i-1][j]>=d[i][j-1])i--;else j--}return ok}
@@ -38,10 +43,12 @@ window.addEventListener('popstate',function(){if(stack.length){cur=stack.pop();r
 history.replaceState({n:0},'');history.pushState({n:0},'');
 function topbar(title,canBack){return '<div class="top">'+(canBack?'<button class="back" data-act="back">رجوع</button>':'<img class="logo" src="3-icon-192.png" alt="">')+'<b>'+title+'</b></div>'}
 function navbar(){var tab={explore:'explore',levels:'levels',assess:'assess',stats:'stats',home:'home'}[cur.s];var top=['home','explore','levels','assess','stats'].indexOf(cur.s)>-1?cur.s:(cur.top||'explore');return '<nav id="nav">'+NAV.map(function(n){return '<button data-nav="'+n[0]+'" class="'+(n[0]==top?'on':'')+'"><span>'+n[1]+'</span>'+n[2]+'</button>'}).join('')+'</nav>'}
-var VER='2.1.0';var R={};
-function render(){tmClear();var f=R[cur.s]||R.home;app.innerHTML=f(cur.a)+navbar();if(R['after_'+cur.s])R['after_'+cur.s](cur.a)}
-app.addEventListener('click',function(e){var t=e.target.closest('[data-act],[data-nav]');if(!t||!app.contains(t))return;if(t.dataset.nav){stack=[];cur={s:t.dataset.nav,a:null};render();window.scrollTo(0,0);return}var a=t.dataset.act;if(a=='back'){history.back();return}if(a=='go'){go(t.dataset.s,t.dataset.a?JSON.parse(t.dataset.a):null);return}if(A[a])A[a](t,e)});
+var VER='2.1.1';var R={};
+function render(){stopAudio();tmClear();var f=R[cur.s]||R.home;app.innerHTML=f(cur.a)+navbar();if(R['after_'+cur.s])R['after_'+cur.s](cur.a)}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-act],[data-nav]');if(!t||!document.body.contains(t))return;if(t.dataset.nav){stack=[];cur={s:t.dataset.nav,a:null};render();window.scrollTo(0,0);return}var a=t.dataset.act;if(a=='back'){history.back();return}if(a=='go'){go(t.dataset.s,t.dataset.a?JSON.parse(t.dataset.a):null);return}if(A[a])A[a](t,e)});
 var A={};
+A.astop=function(){stopAudio()};
+A.apause=function(){if(!window.speechSynthesis)return;if(speechSynthesis.paused)speechSynthesis.resume();else if(speechSynthesis.speaking)speechSynthesis.pause();audioUi()};
 function GO(s,a){return 'data-act="go" data-s="'+s+'"'+(a!==undefined?' data-a="'+h(JSON.stringify(a))+'"':'')}
 function lvIndex(l){return LV7.indexOf(l)}
 function lvInfo(l){return LV[lvIndex(l)]}
@@ -53,7 +60,7 @@ function quiz(qs,opts){QZ={qs:qs,i:0,sc:0,opts:opts||{},done:false};return quizH
 function quizHtml(){var z=QZ,q=z.qs[z.i];if(!q)return '';var ar=z.opts.arOpts;return '<div class="card" id="qz"><div class="bg"><div style="width:'+Math.round(100*z.i/z.qs.length)+'%;background:#3b82f6"></div></div><p class="sm">السؤال '+(z.i+1)+' من '+z.qs.length+'</p><p class="en"><b>'+h(q.q)+'</b></p>'+q.options.map(function(o,k){return '<button class="opt'+(/[\u0600-\u06FF]/.test(o)?' ar':'')+'" data-act="qa" data-k="'+k+'">'+h(o)+'</button>'}).join('')+'<div id="qfb"></div></div>'}
 A.qa=function(t){var z=QZ;if(!z||z.locked)return;var q=z.qs[z.i],k=+t.dataset.k,ok=k==q.correct;z.locked=true;var bs=document.querySelectorAll('#qz .opt');bs.forEach(function(b){b.disabled=true});bs[q.correct].classList.add('good');if(!ok)bs[k].classList.add('bad');if(ok)z.sc++;if(q.lv){z.per=z.per||{};var pr=z.per[q.lv]||[0,0];pr[1]++;if(ok)pr[0]++;z.per[q.lv]=pr}logQ(q.q,ok);
 document.getElementById('qfb').innerHTML='<p>'+(ok?'صحيح!':'إجابة خاطئة.')+(q.note?' '+h(q.note):'')+'</p><button class="btn" data-act="qn">'+(z.i+1<z.qs.length?'التالي':'عرض النتيجة')+'</button>'};
-A.qn=function(){var z=QZ;z.locked=false;z.i++;var box=document.getElementById('qz');if(z.i>=z.qs.length){var pct=Math.round(100*z.sc/z.qs.length);box.outerHTML='<div class="card" id="qres"><h3>النتيجة: '+z.sc+' من '+z.qs.length+' ('+pct+' بالمئة)</h3><div id="qextra"></div></div>';if(z.opts.onDone)z.opts.onDone(pct,z.sc,z.qs.length,document.getElementById('qextra'))}else{box.outerHTML=quizHtml()}};
+A.qn=function(){stopAudio();var z=QZ;z.locked=false;z.i++;var box=document.getElementById('qz');if(z.i>=z.qs.length){var pct=Math.round(100*z.sc/z.qs.length);box.outerHTML='<div class="card" id="qres"><h3>النتيجة: '+z.sc+' من '+z.qs.length+' ('+pct+' بالمئة)</h3><div id="qextra"></div></div>';if(z.opts.onDone)z.opts.onDone(pct,z.sc,z.qs.length,document.getElementById('qextra'))}else{box.outerHTML=quizHtml()}};
 function mount(sel,html){var el=document.querySelector(sel);if(el)el.innerHTML=html}
 function qbox(id,qs,opts){return '<div id="'+id+'"></div>'}
 function startQuiz(id,qs,opts){var el=document.getElementById(id);el.innerHTML=quiz(qs,opts)}
@@ -112,7 +119,7 @@ R.after_rpass=function(id){var p=RD.filter(function(x){return x.id==id})[0];star
 R.listening=function(a){a=a||{};var lv=a.lv||'A0',U=C.un[lv]||[],D=C.En.filter(function(d){return d.level==lv});return topbar('الاستماع | Listening',1)+lvTabs(lv)+'<h2>مقاطع</h2><div class="list" style="padding:0 12px">'+(U.length?U.map(function(u,i){return '<button '+GO('lpass',['u',lv,i])+'><span class="en">'+h(u.title)+'</span><span>‹</span></button>'}).join(''):'<div class="note">لا توجد مقاطع.</div>')+'</div><h2>حوارات</h2><div class="list" style="padding:0 12px">'+(D.length?D.map(function(d){return '<button '+GO('lpass',['d',d.id])+'><span class="en">'+h(d.title)+'</span><span>‹</span></button>'}).join(''):'<div class="note">لا توجد حوارات.</div>')+'</div>'};
 function lItem(a){return a[0]=='u'?C.un[a[1]][a[2]]:C.En.filter(function(d){return d.id==a[1]})[0]}
 function scriptText(it){return it.lines?it.lines.map(function(l){return l[0]+': '+l[1]}).join('\n'):it.text}
-R.lpass=function(a){var it=lItem(a);return topbar(h(it.title),1)+'<div class="card"><button class="btn" data-act="playL">▶ استمع</button><button class="btn alt" data-act="showS">إظهار النص</button><div id="scr" class="en" style="display:none;white-space:pre-wrap">'+h(scriptText(it))+'</div></div><div id="lq"></div>'};
+R.lpass=function(a){var it=lItem(a);return topbar(h(it.title),1)+'<div class="card">'+audioBar('playL')+'<button class="btn alt" data-act="showS">إظهار النص</button><div id="scr" class="en" style="display:none;white-space:pre-wrap">'+h(scriptText(it))+'</div></div><div id="lq"></div>'};
 R.after_lpass=function(a){startQuiz('lq',qsOf(lItem(a)),{})};
 A.playL=function(){var it=lItem(cur.a);if(!window.speechSynthesis){toast('جهازك لا يدعم النطق الصوتي.');return}speechSynthesis.cancel();var parts=it.lines?it.lines.map(function(l){return l[1]}):[it.text];parts.forEach(function(p,i){var u=new SpeechSynthesisUtterance(p);u.lang='en-US';u.rate=.85;if(it.lines)u.pitch=i%2?1.25:.9;speechSynthesis.speak(u)})};
 A.showS=function(){var e=document.getElementById('scr');e.style.display=e.style.display=='none'?'block':'none'};
@@ -172,7 +179,7 @@ if(sec=='reading'||sec=='listening'){o+='<div class="note">'+(sec=='reading'?'ا
 else if(sec=='writing'){o+='<div class="note">مؤقت وعدّاد كلمات وقائمة تصحيح ذاتي. لا توجد درجة تلقائية للكتابة: الفحص أداة لغوية فقط، والحكم لك أو لمدرّس.</div><div class="list" style="padding:0 12px">'+E.writing.map(function(p,i){return '<button '+GO('ewrite',[id,i])+'><span class="en sm">'+h(p.prompt.slice(0,80))+'...</span><span>‹</span></button>'}).join('')+'</div>'}
 else{o+='<div class="note">سجّل إجابتك بصوتك. في الأسئلة الحرة يظهر نص ما سمعه المتصفح وعدد الكلمات والسرعة وروابط الكلام. في تكرار الجملة تظهر الكلمات المطابقة. هذه مؤشرات بسيطة وليست درجة، ولا تقيس النطق ولا الطلاقة.</div><div class="list" style="padding:0 12px">'+spList(E).map(function(x){return '<button '+GO('espeak',[id,x.i])+'><span><span class="pill">'+h(x.p.part)+'</span> <span class="en sm">'+h(/Listen and repeat/i.test(x.p.prompt)?'Listen and repeat':x.p.prompt.slice(0,60))+'</span></span><span>‹</span></button>'}).join('')+'</div>'}
 if(tip)o+='<h2>نصائح</h2><div class="card"><ul class="pts">'+tip.points.map(function(p){return '<li>'+h(p)+'</li>'}).join('')+'</ul></div>';return o};
-R.epass=function(a){var p=EX(a[0])[a[1]][a[2]];return topbar(h(p.title),1)+(a[1]=='reading'?timerHtml(0)+passage(p):'<div class="card"><button class="btn" data-act="playE">▶ استمع</button><button class="btn alt" data-act="showS">إظهار النص</button><div id="scr" class="en" style="display:none">'+h(p.text)+'</div></div>')+'<div id="eq"></div>'};
+R.epass=function(a){var p=EX(a[0])[a[1]][a[2]];return topbar(h(p.title),1)+(a[1]=='reading'?timerHtml(0)+passage(p):'<div class="card">'+audioBar('playE')+'<button class="btn alt" data-act="showS">إظهار النص</button><div id="scr" class="en" style="display:none">'+h(p.text)+'</div></div>')+'<div id="eq"></div>'};
 R.after_epass=function(a){var id=a[0],sec=a[1];startQuiz('eq',qsOf(EX(id)[sec][a[2]]),{onDone:function(p,s,n,el){exRec(id,sec,p);tmClear();el.innerHTML='<p>تم حفظ النتيجة في إحصائياتك.</p>'}})};
 A.playE=function(){var a=cur.a;say(EX(a[0])[a[1]][a[2]].text,.85)};
 R.ewrite=function(a){var E=EX(a[0]),p=E.writing[a[1]],m=/Task 1/i.test(p.prompt)?20:(/Task 2/i.test(p.prompt)?40:20);return topbar(h(E.name+' | الكتابة'),1)+timerHtml(m)+wItem(p,'e'+a[0]+a[1])};
@@ -199,13 +206,13 @@ else o+='<div class="card"><button class="btn" data-act="asstart">ابدأ ال�
 return o+'</div>'};
 A.asstart=function(){AS={st:{},si:0,N:4};SK.forEach(function(k){AS.st[k]={idx:2,n:0,used:[],hist:[],na:false}});asAsk()};
 function asBox(){return document.getElementById('asbox')}
-function asAsk(){var B=asBox();while(AS.si<SK.length&&AS.st[SK[AS.si]].n>=AS.N)AS.si++;if(AS.si>=SK.length){asFinish();return}
+function asAsk(){stopAudio();var B=asBox();while(AS.si<SK.length&&AS.st[SK[AS.si]].n>=AS.N)AS.si++;if(AS.si>=SK.length){asFinish();return}
 var k=SK[AS.si],T=AS.st[k],tot=SK.length*AS.N,dn=AS.si*AS.N+T.n,head='<div class="bg"><div style="width:'+Math.round(100*dn/tot)+'%;background:#3b82f6"></div></div><p class="sm">'+ASN[k]+' ('+(dn+1)+' من '+tot+')</p>';
 if(k=='p'){if(!SR){T.na=true;T.n=AS.N;AS.si++;asAsk();return}var s=PS[Math.min(4,T.idx)];AS.ps=s;B.innerHTML='<div class="card">'+head+'<p>اقرأ الجملة بصوت واضح:</p><p class="en" style="font-size:1.1rem"><b>'+h(s)+'</b></p>'+ttsBtn(s)+'<button class="btn" data-act="asrec">🎤 سجّل</button><button class="btn alt" data-act="asskip">تخطَّ النطق</button><div id="asfb"></div></div>';return}
 var pool=AQ[k].filter(function(q){return q[0]==T.idx&&T.used.indexOf(q)<0});if(!pool.length)pool=AQ[k].filter(function(q){return T.used.indexOf(q)<0&&Math.abs(q[0]-T.idx)<=1});if(!pool.length){T.n=AS.N;asAsk();return}
 var q=pool[0];T.used.push(q);AS.q=q;
-B.innerHTML='<div class="card">'+head+(k=='l'?'<button class="btn" data-act="asplay">▶ استمع</button>':'')+'<p class="en"><b>'+h(q[1])+'</b></p>'+q[2].map(function(o,i){return '<button class="opt" data-act="asa" data-k="'+i+'">'+h(o)+'</button>'}).join('')+'<button class="btn alt" data-act="asa" data-k="-1">لا أعرف</button><div id="asfb"></div></div>';
-if(k=='l')setTimeout(A.asplay,300)}
+B.innerHTML='<div class="card">'+head+(k=='l'?audioBar('asplay'):'')+'<p class="en"><b>'+h(q[1])+'</b></p>'+q[2].map(function(o,i){return '<button class="opt" data-act="asa" data-k="'+i+'">'+h(o)+'</button>'}).join('')+'<button class="btn alt" data-act="asa" data-k="-1">لا أعرف</button><div id="asfb"></div></div>';
+}
 A.asplay=function(){if(!AS||!AS.q||SK[AS.si]!='l')return;say(AS.q[4].replace('say:',''),.85)};
 function asRecord(k,T,lvl,ok){T.n++;T.hist.push([lvl,ok?1:0]);if(ok)T.idx=Math.min(4,T.idx+1);else T.idx=Math.max(0,T.idx-1)}
 A.asa=function(t){var q=AS.q,k=SK[AS.si],T=AS.st[k],i=+t.dataset.k,ok=i==q[3],bs=document.querySelectorAll('#asbox .opt');document.querySelectorAll('#asbox [data-act=asa]').forEach(function(b){b.disabled=true});if(T.lock)return;T.lock=1;bs.forEach(function(b){b.disabled=true});bs[q[3]].classList.add('good');if(i>=0&&!ok)bs[i].classList.add('bad');asRecord(k,T,q[0],ok);logQ(k+'|'+q[1],ok);document.getElementById('asfb').innerHTML='<p>'+(ok?'صحيح!':'خطأ.')+(k=='l'?'':' '+h(q[4]))+'</p><button class="btn" data-act="asn">التالي</button>'};
