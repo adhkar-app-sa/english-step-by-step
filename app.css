@@ -1,0 +1,58 @@
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;font-size:112.5%}
+body{margin:0;background:#0f172a;color:#f1f5f9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Sans",sans-serif;line-height:1.85;font-weight:450;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+#app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+.top{position:sticky;top:0;z-index:5;background:#111827;padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1f2937}
+.top b{flex:1;font-size:1.05rem}
+.top .back{background:#1e293b;border:0;border-radius:10px;padding:6px 12px;color:#93c5fd}
+.logo{width:34px;height:34px;border-radius:9px}
+h2{margin:16px 14px 6px;font-size:1.1rem}
+h3{margin:0 0 6px}
+.card{background:#1e293b;border-radius:16px;margin:10px 12px;padding:14px}
+.note{background:#3b2f0b;color:#fde68a;border-radius:12px;margin:10px 12px;padding:10px 12px;font-size:.88rem;line-height:1.8}
+small,.sm{font-size:.82rem;opacity:.8}
+.en{direction:ltr;text-align:left}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px}
+.g2 .card{margin:0}
+.btn{background:#3b82f6;color:#fff;border:0;border-radius:12px;padding:10px 14px;margin:4px 2px;font-weight:600}
+.btn.alt{background:#1e293b;color:#93c5fd;border:1px solid #3b82f6}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:12px;align-items:center}
+.bar{margin:6px 0;font-size:.82rem}
+.bt{display:flex;justify-content:space-between}
+.bar .bt{gap:10px}.bg{height:7px;background:#334155;border-radius:4px}
+.bg div{height:7px;border-radius:4px}
+.tc{border-radius:18px;padding:14px;color:#fff;min-height:128px;display:flex;flex-direction:column;gap:4px;text-align:right;border:0}
+.t1{background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.t2{background:linear-gradient(135deg,#f97316,#ef4444)}
+.tc small{opacity:.92}
+.tc .go{margin-top:auto;background:#fff;color:#111;border-radius:16px;padding:6px;text-align:center;font-weight:600;font-size:.85rem}
+.tile{background:#1e293b;border:0;border-radius:14px;padding:12px;text-align:right;display:flex;flex-direction:column;gap:2px;color:#f1f5f9;min-height:88px}
+.tile .ic{font-size:1.5rem}
+.tile b{font-size:.95rem}
+.tile small{opacity:.7}
+.opt{display:block;width:100%;text-align:left;direction:ltr;margin:6px 0;padding:11px;border:1px solid #475569;border-radius:12px;background:#1e293b;font-size:1rem}
+.opt.good{background:#065f46;border-color:#10b981}
+.opt.bad{background:#7f1d1d;border-color:#ef4444}
+.opt.ar{direction:rtl;text-align:right}
+#nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#111827;border-top:1px solid #1f2937;z-index:9;max-width:640px;margin:0 auto}
+#nav button{flex:1;background:none;border:0;color:#94a3b8;padding:8px 2px;font-size:.72rem;line-height:1.4;display:flex;flex-direction:column;align-items:center}
+#nav button.on{color:#60a5fa}
+#nav span{font-size:1.25rem}
+.pill{display:inline-block;background:#334155;border-radius:10px;padding:1px 9px;font-size:.78rem;margin-inline-start:6px}
+.ok{color:#34d399;font-weight:700}.bad{color:#f87171;font-weight:700;text-decoration:underline}
+.kp{background:#1e293b;border-radius:14px;padding:12px;text-align:center}
+.kv{font-size:1.5rem;white-space:nowrap;font-weight:700;color:#60a5fa}
+.list>button{display:flex;width:100%;justify-content:space-between;align-items:center;background:#1e293b;border:0;border-radius:14px;padding:12px 14px;margin:8px 0;text-align:right;color:#f1f5f9}
+.tabs{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap}
+.tabs button{border:1px solid #3b82f6;background:#1e293b;color:#93c5fd;border-radius:16px;padding:6px 12px;font-size:.85rem}
+.tabs button.on{background:#3b82f6;color:#fff}
+textarea{width:100%;min-height:150px;background:#0f172a;border:1px solid #475569;border-radius:12px;padding:10px;direction:ltr;text-align:left;font-size:1rem}
+label.ck{display:block;padding:4px 0}
+ul.pts{margin:6px 0;padding-inline-start:20px}
+.ex{border-inline-start:3px solid #3b82f6;padding:2px 10px;margin:8px 0}
+.mi{background:#2a1a1a;border-radius:10px;padding:8px 10px;margin:8px 0}
+.ring{flex:none}
+a.lnk{display:block;background:#1e293b;border-radius:14px;padding:12px;margin:8px 0;color:#93c5fd;text-decoration:none}
