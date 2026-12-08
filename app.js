@@ -38,7 +38,7 @@ window.addEventListener('popstate',function(){if(stack.length){cur=stack.pop();r
 history.replaceState({n:0},'');history.pushState({n:0},'');
 function topbar(title,canBack){return '<div class="top">'+(canBack?'<button class="back" data-act="back">رجوع</button>':'<img class="logo" src="3-icon-192.png" alt="">')+'<b>'+title+'</b></div>'}
 function navbar(){var tab={explore:'explore',levels:'levels',assess:'assess',stats:'stats',home:'home'}[cur.s];var top=['home','explore','levels','assess','stats'].indexOf(cur.s)>-1?cur.s:(cur.top||'explore');return '<nav id="nav">'+NAV.map(function(n){return '<button data-nav="'+n[0]+'" class="'+(n[0]==top?'on':'')+'"><span>'+n[1]+'</span>'+n[2]+'</button>'}).join('')+'</nav>'}
-var VER='2.0.1';var R={};
+var VER='2.0.2';var R={};
 function render(){var f=R[cur.s]||R.home;app.innerHTML=f(cur.a)+navbar();if(R['after_'+cur.s])R['after_'+cur.s](cur.a)}
 app.addEventListener('click',function(e){var t=e.target.closest('[data-act],[data-nav]');if(!t||!app.contains(t))return;if(t.dataset.nav){stack=[];cur={s:t.dataset.nav,a:null};render();window.scrollTo(0,0);return}var a=t.dataset.act;if(a=='back'){history.back();return}if(a=='go'){go(t.dataset.s,t.dataset.a?JSON.parse(t.dataset.a):null);return}if(A[a])A[a](t,e)});
 var A={};
@@ -176,7 +176,7 @@ var pool=AQ[k].filter(function(q){return q[0]==T.idx&&T.used.indexOf(q)<0});if(!
 var q=pool[0];T.used.push(q);AS.q=q;
 B.innerHTML='<div class="card">'+head+(k=='l'?'<button class="btn" data-act="asplay">▶ استمع</button>':'')+'<p class="en"><b>'+h(q[1])+'</b></p>'+q[2].map(function(o,i){return '<button class="opt" data-act="asa" data-k="'+i+'">'+h(o)+'</button>'}).join('')+'<button class="btn alt" data-act="asa" data-k="-1">لا أعرف</button><div id="asfb"></div></div>';
 if(k=='l')setTimeout(A.asplay,300)}
-A.asplay=function(){say(AS.q[4].replace('say:',''),.85)};
+A.asplay=function(){if(!AS||!AS.q||SK[AS.si]!='l')return;say(AS.q[4].replace('say:',''),.85)};
 function asRecord(k,T,lvl,ok){T.n++;T.hist.push([lvl,ok?1:0]);if(ok)T.idx=Math.min(4,T.idx+1);else T.idx=Math.max(0,T.idx-1)}
 A.asa=function(t){var q=AS.q,k=SK[AS.si],T=AS.st[k],i=+t.dataset.k,ok=i==q[3],bs=document.querySelectorAll('#asbox .opt');document.querySelectorAll('#asbox [data-act=asa]').forEach(function(b){b.disabled=true});if(T.lock)return;T.lock=1;bs.forEach(function(b){b.disabled=true});bs[q[3]].classList.add('good');if(i>=0&&!ok)bs[i].classList.add('bad');asRecord(k,T,q[0],ok);logQ(k+'|'+q[1],ok);document.getElementById('asfb').innerHTML='<p>'+(ok?'صحيح!':'خطأ.')+(k=='l'?'':' '+h(q[4]))+'</p><button class="btn" data-act="asn">التالي</button>'};
 A.asn=function(){AS.st[SK[AS.si]].lock=0;asAsk()};
