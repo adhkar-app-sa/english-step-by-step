@@ -59,3 +59,4 @@ ul.pts{margin:6px 0;padding-inline-start:20px}
 a.lnk{display:block;background:#1e293b;border-radius:14px;padding:12px;margin:8px 0;color:#93c5fd;text-decoration:none}
 
 #afl{position:fixed;bottom:76px;left:0;right:0;max-width:640px;margin:0 auto;display:flex;gap:8px;justify-content:center;z-index:30}#afl button{background:#ef4444;color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:700;box-shadow:0 2px 8px #0008}#afl button:first-child{background:#f59e0b;color:#111}
+#upd{position:fixed;top:0;left:0;right:0;z-index:50;background:#2563eb;color:#fff;text-align:center;padding:10px}#upd button{background:#fff;color:#111;border:0;border-radius:12px;padding:4px 12px;margin-inline-start:8px;font-weight:700}
