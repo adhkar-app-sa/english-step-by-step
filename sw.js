@@ -1,4 +1,4 @@
-const V = 'eng-v6';
+const V = 'eng-v7';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './app.js', './app.css', './content.js', './3-icon-192.png', './4-icon-512.png', './8-maskable-192.png', './9-maskable-512.png'];
 self.addEventListener('install', e => {
     e.waitUntil(caches.open(V)
